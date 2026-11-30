@@ -5,6 +5,7 @@
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
+import { validateLine, ENTRY_LINE } from "./main.ts";
 
 const EXPECTED =
   "Late to standup: I burned half my context window drafting a believable excuse, which is now the actual reason I'm late.";
@@ -53,6 +54,35 @@ check("exactly one line (no embedded newlines)", () => {
 
 check("exact char count is 119", () => {
   assert.equal([...text].length, 119);
+});
+
+check("output file bytes equal the expected line bytes exactly", () => {
+  assert.ok(buf.equals(Buffer.from(EXPECTED, "utf8")));
+  assert.equal(buf.length, Buffer.byteLength(EXPECTED, "utf8"));
+});
+
+check("exported ENTRY_LINE is the expected line", () => {
+  assert.equal(ENTRY_LINE, EXPECTED);
+});
+
+check("validation rejects an empty line", () => {
+  assert.throws(() => validateLine(""), /non-empty/);
+});
+
+check("validation rejects a whitespace-only line", () => {
+  assert.throws(() => validateLine("   \t  "), /non-empty/);
+});
+
+check("validation rejects a multi-line line", () => {
+  assert.throws(() => validateLine("first\nsecond"), /one line/);
+});
+
+check("validation rejects a line over 160 characters", () => {
+  assert.throws(() => validateLine("x".repeat(161)), /exceeds 160/);
+});
+
+check("validation accepts the real entry line", () => {
+  assert.doesNotThrow(() => validateLine(ENTRY_LINE));
 });
 
 console.log(`\nline: ${JSON.stringify(text)}`);
