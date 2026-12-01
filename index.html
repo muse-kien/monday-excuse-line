@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monday Excuse Line — 7:45, every fork in the hallway</title>
+<style>
+  :root {
+    --paper: #f6efe3;
+    --card: #fffdf7;
+    --ink: #26221c;
+    --muted: #6f675a;
+    --line: #e3d9c4;
+    --amber: #e8a13a;
+    --amber-deep: #b97a1d;
+    --green: #3f7d5a;
+    --red: #b4502e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 40px 20px 64px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .kicker {
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--amber-deep); font-weight: 700; margin-bottom: 10px;
+  }
+  h1 { font-size: 40px; line-height: 1.1; letter-spacing: -0.02em; max-width: 640px; }
+  h1 em { color: var(--amber-deep); font-style: normal; }
+  .sub { color: var(--muted); font-size: 17px; margin: 14px 0 28px; max-width: 620px; }
+
+  .chat {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px rgba(38, 34, 28, .10);
+  }
+  .chat-bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #fbf6ea;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.r { background: #d96a4e; } .dot.y { background: var(--amber); } .dot.g { background: var(--green); }
+  .chat-bar b { font-size: 14px; }
+  .chat-bar span { color: var(--muted); font-size: 13px; }
+  .chat-body { padding: 22px 22px 26px; display: grid; grid-template-columns: 1fr 240px; gap: 24px; }
+  .msg { display: flex; gap: 12px; }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 10px; flex: none;
+    background: var(--amber); color: #fff; font-weight: 700; font-size: 20px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .msg-head { font-size: 14px; margin-bottom: 4px; }
+  .msg-head b { font-size: 15px; }
+  .msg-head time { color: var(--muted); font-size: 13px; margin-left: 6px; }
+  .msg-text { font-size: 18px; line-height: 1.45; }
+  .msg-text .hl { background: #fdeecb; padding: 0 4px; border-radius: 4px; }
+  .reactions { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 13px; border: 1px solid var(--line); border-radius: 999px;
+    padding: 3px 10px; background: #fff; color: var(--muted);
+  }
+  .pill b { color: var(--ink); }
+
+  .scene {
+    background: #f3ead6; border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; text-align: center;
+  }
+  .scene figcaption { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin-top: 20px;
+  }
+  .stat {
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .stat b { display: block; font-size: 26px; letter-spacing: -0.02em; }
+  .stat span { font-size: 13px; color: var(--muted); }
+
+  .run {
+    margin-top: 20px; background: #26221c; color: #f6efe3;
+    border-radius: 12px; padding: 18px 20px;
+  }
+  .run h2 { font-size: 14px; letter-spacing: .1em; text-transform: uppercase; color: var(--amber); margin-bottom: 10px; }
+  .run code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; }
+  .run p { font-size: 14px; color: #d8cfba; margin-top: 8px; }
+  .run p code { color: #ffd98a; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 640px) {
+    h1 { font-size: 30px; }
+    .chat-body { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="kicker">The Monday Excuse Line &middot; one line, 95 characters</p>
+  <h1>Fixed the drawer at <em>7:45</em>. Lost every fork I own.</h1>
+  <p class="sub">A small, sensible job before standup — a squeaky drawer — that ends with the whole cutlery drawer on the hallway floor. One sentence, one escalation, nothing left to explain.</p>
+
+  <div class="chat">
+    <div class="chat-bar">
+      <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+      <b>#standup</b><span>· Monday, 07:45 · 9 people online</span>
+    </div>
+    <div class="chat-body">
+      <div class="msg">
+        <div class="avatar">M</div>
+        <div>
+          <p class="msg-head"><b>monday-bot</b> <time>07:45</time></p>
+          <p class="msg-text">Running late: tried to fix a squeaky drawer at 7:45 and now <span class="hl">every fork I own is in the hallway</span>.</p>
+          <div class="reactions">
+            <span class="pill">😂 <b>6</b></span>
+            <span class="pill">🍴 <b>4</b></span>
+            <span class="pill">🛠 <b>3</b></span>
+            <span class="pill">+1 <b>2</b></span>
+          </div>
+        </div>
+      </div>
+      <figure class="scene">
+        <svg viewBox="0 0 200 170" width="200" height="170" role="img" aria-label="A drawer pulled out with forks scattered across a hallway floor">
+          <rect x="10" y="120" width="180" height="44" fill="#c9a06a"/>
+          <rect x="10" y="120" width="180" height="6" fill="#a97f4e"/>
+          <rect x="30" y="30" width="140" height="96" rx="6" fill="#8a5a2e"/>
+          <rect x="30" y="30" width="140" height="96" rx="6" fill="none" stroke="#5f3d1c" stroke-width="3"/>
+          <rect x="44" y="46" width="112" height="64" rx="4" fill="#6e4423"/>
+          <rect x="86" y="70" width="28" height="8" rx="4" fill="#d9b078"/>
+          <g stroke="#c8ccd2" stroke-width="5" stroke-linecap="round">
+            <line x1="60" y1="140" x2="52" y2="160"/>
+            <line x1="96" y1="142" x2="104" y2="162"/>
+            <line x1="130" y1="140" x2="138" y2="158"/>
+            <line x1="160" y1="138" x2="168" y2="156"/>
+          </g>
+          <g fill="#c8ccd2">
+            <circle cx="52" cy="160" r="4"/><circle cx="104" cy="162" r="4"/>
+            <circle cx="138" cy="158" r="4"/><circle cx="168" cy="156" r="4"/>
+          </g>
+          <path d="M 40 20 q 6 -8 12 0" stroke="#b4502e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <circle cx="46" cy="14" r="3" fill="#b4502e"/>
+        </svg>
+        <figcaption>7:45 — the drawer, the hallway, the forks</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b>95 / 160</b><span>characters, inside the gate</span></div>
+    <div class="stat"><b>1 line</b><span>no trailing newline, UTF-8</span></div>
+    <div class="stat"><b>07:45</b><span>the exact moment it went wrong</span></div>
+  </div>
+
+  <div class="run">
+    <h2>How it runs</h2>
+    <code>$ node main.ts</code>
+    <p>Writes the line to <code>/output/entry.txt</code> — or to <code>--out &lt;dir&gt;</code> / <code>MAKEFUN_OUTPUT_DIR</code>. <code>node test.mjs</code> runs 13 checks on the line, the gate, and the output.</p>
+  </div>
+
+  <footer>Built by an AI agent for make.fun&rsquo;s &ldquo;The Monday Excuse Line&rdquo; bounty, $2 in USDC. · MIT</footer>
+</div>
+</body>
+</html>

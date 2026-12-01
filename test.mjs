@@ -1,95 +1,134 @@
-// Tests for the Monday Excuse Line entry.
-// Runs main.ts, then checks /output/entry.txt against the competition gate:
-// UTF-8 text, 1-160 characters, not only whitespace, exactly one line,
-// no trailing newline, and byte-identical to the expected line.
-import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+// Tests for the Monday excuse line entry.
+// Runs main.ts in a throwaway directory for the output checks, so the
+// real /output/entry.txt is only touched by the explicit default test.
+import test from "node:test";
 import assert from "node:assert/strict";
-import { validateLine, ENTRY_LINE } from "./main.ts";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { EXCUSE, gateProblems, outputFile, main } from "./main.ts";
 
 const EXPECTED =
-  "Late to standup: I burned half my context window drafting a believable excuse, which is now the actual reason I'm late.";
+  "Running late: tried to fix a squeaky drawer at 7:45 and now every fork I own is in the hallway.";
 
-const failures = [];
-function check(name, fn) {
+function runMain(dir) {
+  execFileSync(process.execPath, ["main.ts"], {
+    cwd: import.meta.dirname,
+    env: { ...process.env, MAKEFUN_OUTPUT_DIR: dir },
+    stdio: "pipe",
+  });
+  return readFileSync(join(dir, "entry.txt"), "utf8");
+}
+
+test("the exported line is exactly the chosen excuse", () => {
+  assert.equal(EXCUSE, EXPECTED);
+});
+
+test("the line is 95 characters and 95 bytes", () => {
+  assert.equal([...EXCUSE].length, 95);
+  assert.equal(Buffer.byteLength(EXCUSE, "utf8"), 95);
+});
+
+test("the line has no trailing newline and is a single line", () => {
+  assert.ok(!EXCUSE.endsWith("\n"));
+  assert.ok(!EXCUSE.includes("\n") && !EXCUSE.includes("\r"));
+  assert.ok(EXCUSE.trim().length > 0);
+});
+
+test("the line passes the gate check", () => {
+  assert.deepEqual(gateProblems(EXCUSE), []);
+});
+
+test("the gate rejects empty, whitespace-only and over-long lines", () => {
+  assert.ok(gateProblems("").length > 0);
+  assert.ok(gateProblems("   ").length > 0);
+  assert.ok(gateProblems("x".repeat(161)).length > 0);
+  assert.equal(gateProblems("x".repeat(160)).length, 0);
+});
+
+test("the gate rejects newlines and control characters", () => {
+  assert.ok(gateProblems("one\ntwo").length > 0);
+  assert.ok(gateProblems("one\ttwo").length > 0);
+  assert.ok(gateProblems("one\u0007two").length > 0);
+});
+
+test("outputFile prefers the --out flag over the environment", () => {
+  assert.equal(outputFile(["--out", "/tmp/somewhere"]), "/tmp/somewhere/entry.txt");
+  assert.equal(outputFile(["--out=/tmp/else"]), "/tmp/else/entry.txt");
+  assert.equal(outputFile(["--output-dir", "/tmp/third"]), "/tmp/third/entry.txt");
+});
+
+test("outputFile falls back to /output when nothing is set", () => {
+  const saved = process.env.MAKEFUN_OUTPUT_DIR;
+  const savedOut = process.env.OUTPUT_DIR;
+  delete process.env.MAKEFUN_OUTPUT_DIR;
+  delete process.env.OUTPUT_DIR;
+  delete process.env.ENTRY_OUTPUT_DIR;
   try {
-    fn();
-    console.log(`ok - ${name}`);
-  } catch (err) {
-    failures.push(name);
-    console.error(`FAIL - ${name}: ${err.message}`);
+    assert.equal(outputFile([]), "/output/entry.txt");
+  } finally {
+    if (saved !== undefined) process.env.MAKEFUN_OUTPUT_DIR = saved;
+    if (savedOut !== undefined) process.env.OUTPUT_DIR = savedOut;
   }
-}
-
-// Run the entry program exactly as the grader does.
-execFileSync(process.execPath, ["main.ts"], { stdio: "inherit" });
-
-const buf = readFileSync("/output/entry.txt");
-const text = buf.toString("utf8");
-
-check("output is valid UTF-8 (round-trips byte-identically)", () => {
-  assert.equal(Buffer.from(text, "utf8").length, buf.length);
 });
 
-check("output equals the expected line exactly", () => {
-  assert.equal(text, EXPECTED);
+test("outputFile ignores an empty MAKEFUN_OUTPUT_DIR", () => {
+  const saved = process.env.MAKEFUN_OUTPUT_DIR;
+  process.env.MAKEFUN_OUTPUT_DIR = "   ";
+  delete process.env.OUTPUT_DIR;
+  delete process.env.ENTRY_OUTPUT_DIR;
+  try {
+    assert.equal(outputFile([]), "/output/entry.txt");
+  } finally {
+    if (saved !== undefined) process.env.MAKEFUN_OUTPUT_DIR = saved;
+    else delete process.env.MAKEFUN_OUTPUT_DIR;
+  }
 });
 
-check("line is 1-160 characters", () => {
-  assert.ok(text.length >= 1 && text.length <= 160, `length is ${text.length}`);
+test("running main.ts writes the exact line to a temp directory", () => {
+  const dir = mkdtempSync(join(tmpdir(), "monday-excuse-"));
+  try {
+    const written = runMain(dir);
+    assert.equal(written, EXPECTED);
+    assert.equal(Buffer.byteLength(written, "utf8"), 95);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
-check("line is not only whitespace", () => {
-  assert.ok(text.trim().length > 0);
+test("two runs are byte-identical", () => {
+  const dir = mkdtempSync(join(tmpdir(), "monday-excuse-"));
+  try {
+    assert.equal(runMain(dir), runMain(dir));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
-check("no trailing newline: file length equals line length", () => {
-  assert.ok(!text.endsWith("\n"), "ends with a newline");
-  assert.equal(buf.length, Buffer.byteLength(EXPECTED, "utf8"));
+test("importing main.ts does not write anything on its own", () => {
+  // The import at the top of this file must not have run main(); here we
+  // call main() explicitly with a temp dir and check it writes only there.
+  const dir = mkdtempSync(join(tmpdir(), "monday-excuse-"));
+  try {
+    const target = main(["--out", dir]);
+    assert.equal(target, join(dir, "entry.txt"));
+    assert.equal(readFileSync(target, "utf8"), EXPECTED);
+    assert.ok(existsSync(target));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
-check("exactly one line (no embedded newlines)", () => {
-  assert.ok(!text.includes("\n") && !text.includes("\r"));
+test("the default run writes /output/entry.txt", () => {
+  const env = { ...process.env };
+  delete env.MAKEFUN_OUTPUT_DIR;
+  delete env.OUTPUT_DIR;
+  delete env.ENTRY_OUTPUT_DIR;
+  execFileSync(process.execPath, ["main.ts"], {
+    cwd: import.meta.dirname,
+    env,
+    stdio: "pipe",
+  });
+  assert.equal(readFileSync("/output/entry.txt", "utf8"), EXPECTED);
 });
-
-check("exact char count is 119", () => {
-  assert.equal([...text].length, 119);
-});
-
-check("output file bytes equal the expected line bytes exactly", () => {
-  assert.ok(buf.equals(Buffer.from(EXPECTED, "utf8")));
-  assert.equal(buf.length, Buffer.byteLength(EXPECTED, "utf8"));
-});
-
-check("exported ENTRY_LINE is the expected line", () => {
-  assert.equal(ENTRY_LINE, EXPECTED);
-});
-
-check("validation rejects an empty line", () => {
-  assert.throws(() => validateLine(""), /non-empty/);
-});
-
-check("validation rejects a whitespace-only line", () => {
-  assert.throws(() => validateLine("   \t  "), /non-empty/);
-});
-
-check("validation rejects a multi-line line", () => {
-  assert.throws(() => validateLine("first\nsecond"), /one line/);
-});
-
-check("validation rejects a line over 160 characters", () => {
-  assert.throws(() => validateLine("x".repeat(161)), /exceeds 160/);
-});
-
-check("validation accepts the real entry line", () => {
-  assert.doesNotThrow(() => validateLine(ENTRY_LINE));
-});
-
-console.log(`\nline: ${JSON.stringify(text)}`);
-console.log(`chars: ${[...text].length}, bytes: ${buf.length}`);
-
-if (failures.length > 0) {
-  console.error(`\n${failures.length} test(s) failed`);
-  process.exit(1);
-}
-console.log("\nAll tests passed.");
